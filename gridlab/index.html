@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taller de tarjetas y diplomas</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/svg2pdf.js/2.2.4/svg2pdf.umd.min.js"></script>
+<style>
+:root{--bg:#f3f1ec;--pn:#fff;--tx:#1d2330;--mu:#6b7385;--ln:#d9d6cd;--ac:#1f5eff;--ac2:#e8eeff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181f;--pn:#1f232d;--tx:#e8eaf0;--mu:#9aa2b5;--ln:#323847;--ac:#6d96ff;--ac2:#27304a}}
+:root[data-theme="dark"]{--bg:#15181f;--pn:#1f232d;--tx:#e8eaf0;--mu:#9aa2b5;--ln:#323847;--ac:#6d96ff;--ac2:#27304a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header{padding:14px 16px 4px}
+h1{font:600 20px Georgia,"Times New Roman",serif;margin:0}
+header p{margin:2px 0 0;color:var(--mu);font-size:13px}
+main{display:grid;grid-template-columns:300px 1fr;gap:12px;padding:12px 16px 24px}
+@media(max-width:820px){main{grid-template-columns:1fr}}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:12px;margin-bottom:12px}
+.pn h2{font-size:13px;margin:0 0 8px;font-weight:600}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mu);gap:2px}
+label.ck{flex-direction:row;align-items:center;gap:6px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;min-width:0}
+input[type=color]{padding:1px;height:30px;width:100%}
+input[type=checkbox]{width:auto}
+textarea{resize:vertical;min-height:54px}
+button{cursor:pointer;background:var(--pn)}
+button:hover{border-color:var(--ac)}
+button.pr{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.li{display:flex;gap:6px;align-items:center;padding:5px 8px;border:1px solid var(--ln);border-radius:6px;margin-bottom:4px;cursor:pointer}
+.li.on{background:var(--ac2);border-color:var(--ac)}
+.stage{position:sticky;top:8px;align-self:start}
+#cv{background:repeating-conic-gradient(#0000000d 0 25%,#0000 0 50%) 0 0/16px 16px;border:1px solid var(--ln);border-radius:8px;padding:12px;display:flex;justify-content:center}
+#cv svg{box-shadow:0 2px 14px #0003;max-width:100%;height:auto}
+.hint{color:var(--mu);font-size:12px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<header><h1>Taller de tarjetas y diplomas</h1><p>Todo se mide en milímetros y se pega a la cuadrícula: arrastrá para mover, tirá del punto azul para cambiar el tamaño.</p></header>
+<main>
+<div>
+ <div class="pn"><h2>Plantilla</h2>
+  <select id="tpl" style="width:100%"></select>
+ </div>
+ <div class="pn" id="cfg"><h2>Hoja y cuadrícula (mm)</h2>
+  <div class="g2">
+   <label>Ancho<input type="number" data-k="W" step="1" min="10"></label>
+   <label>Alto<input type="number" data-k="H" step="1" min="10"></label>
+   <label>Tamaño del cuadrito<input type="number" data-k="cell" step="0.5" min="1"></label>
+   <label>Espacio entre cuadritos<input type="number" data-k="gap" step="0.5" min="0"></label>
+   <label>Margen<input type="number" data-k="m" step="0.5" min="0"></label>
+   <label>Fondo<input type="color" data-k="bg"></label>
+  </div>
+  <label class="ck" style="margin-top:8px"><input type="checkbox" data-k="grid">Mostrar cuadrícula</label>
+  <p class="hint" id="gi"></p>
+ </div>
+ <div class="pn"><h2>Elementos</h2>
+  <div class="row"><button onclick="add('text')">+ Texto</button><button onclick="add('img')">+ Imagen</button><button onclick="add('frame')">+ Marco</button></div>
+  <div id="ls"></div>
+ </div>
+ <div class="pn"><h2>Propiedades</h2><div id="pp"><p class="hint">Elegí un elemento en la hoja o en la lista.</p></div></div>
+ <div class="pn"><h2>Fuente para curvas</h2>
+  <input type="file" id="ff" accept=".ttf,.otf,.woff" style="width:100%">
+  <p class="hint" id="fs">Subí un archivo TTF, OTF o WOFF. Con una fuente cargada, todo el texto se dibuja y se exporta como curvas.</p>
+ </div>
+ <div class="pn"><h2>Descargar</h2>
+  <div class="row"><button class="pr" onclick="ex('svg')">SVG</button><button class="pr" onclick="ex('pdf')">PDF</button><button class="pr" onclick="ex('png')">PNG 300 dpi</button><button class="pr" onclick="ex('jpg')">JPG 300 dpi</button></div>
+  <p class="hint" id="es"></p>
+ </div>
+</div>
+<div class="stage"><div id="cv"></div></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),PT=0.3528;
+let S={W:90,H:50,cell:5,gap:1,m:4,bg:'#ffffff',grid:true,els:[],sel:-1},font=null,D=null;
+const DEF={text:{t:'text',c:0,r:0,cs:4,rs:1,text:'Texto',size:12,bold:false,color:'#222222',align:'center',fit:true},
+ img:{t:'img',c:0,r:0,cs:3,rs:3,src:'',fit:'meet'},
+ frame:{t:'frame',c:0,r:0,cs:6,rs:4,stroke:0.5,color:'#222222',fillOn:false,fill:'#f2e6c9',radius:0}};
+const mk=(t,o={})=>Object.assign({},DEF[t],o);
+const tx=(c,r,cs,rs,text,size,o={})=>mk('text',Object.assign({c,r,cs,rs,text,size},o));
+const fr=(c,r,cs,rs,stroke,o={})=>mk('frame',Object.assign({c,r,cs,rs,stroke},o));
+const im=(c,r,cs,rs)=>mk('img',{c,r,cs,rs});
+const TPL={
+ blank:{n:'Hoja en blanco',W:90,H:50,cell:5,gap:1,m:4,els:[]},
+ tarjeta:{n:'Tarjeta horizontal 90×50',W:90,H:50,cell:5,gap:1,m:4,els:[fr(0,0,13,7,0.4),im(1,1,3,3),tx(5,1,7,2,'Nombre Apellido',16,{bold:true,align:'left'}),tx(5,3,7,1,'Diseñadora gráfica',9,{align:'left',color:'#666666'}),tx(5,4,7,2,'+54 11 5555 5555\nhola@correo.com',7,{align:'left'})]},
+ centrada:{n:'Tarjeta centrada 90×50',W:90,H:50,cell:5,gap:1,m:4,els:[fr(0,0,13,7,0.3),im(5,0,3,3),tx(1,3,11,2,'Nombre del negocio',18,{bold:true}),tx(1,5,11,1,'www.sitio.com · +54 11 5555 5555',7)]},
+ diploma:{n:'Diploma A4 con doble marco',W:297,H:210,cell:10,gap:2,m:12,els:[fr(0,0,22,15,1.2),fr(1,1,20,13,0.4),tx(3,2,16,2,'DIPLOMA',48,{bold:true}),tx(3,4,16,1,'de reconocimiento',18),tx(3,6,16,1,'Se otorga a',14,{color:'#555555'}),tx(3,7,16,2,'Nombre y Apellido',36,{bold:true}),tx(4,9,14,2,'por su destacada participación y compromiso\ndurante el año 2026',12),im(9,11,4,3),tx(3,13,6,1,'Firma',11),tx(13,13,6,1,'Fecha',11)]},
+ diploma2:{n:'Diploma A4 vertical',W:210,H:297,cell:10,gap:2,m:12,els:[fr(0,0,15,22,1.5),im(6,1,3,3),tx(1,5,13,2,'CERTIFICADO',34,{bold:true}),tx(1,8,13,1,'Se certifica que',13),tx(1,10,13,2,'Nombre y Apellido',28,{bold:true}),tx(2,13,11,3,'completó satisfactoriamente el curso\nindicado con la carga horaria establecida',12),tx(1,19,5,1,'Firma',11),tx(9,19,5,1,'Fecha',11)]}
+};
+function G(){const p=S.cell+S.gap,cols=Math.max(1,Math.floor((S.W-2*S.m+S.gap)/p)),rows=Math.max(1,Math.floor((S.H-2*S.m+S.gap)/p));return{p,cols,rows,ox:(S.W-(cols*p-S.gap))/2,oy:(S.H-(rows*p-S.gap))/2}}
+const R=(e,g)=>({x:g.ox+e.c*g.p,y:g.oy+e.r*g.p,w:e.cs*g.p-S.gap,h:e.rs*g.p-S.gap});
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const mw=(l,s,b)=>font?font.getAdvanceWidth(l,s):l.length*s*(b?.58:.52);
+function textSVG(e,r){const lines=String(e.text).split('\n');let s=e.size*PT;
+ if(e.fit){const m=Math.max(...lines.map(l=>mw(l,s,e.bold)));if(m>r.w)s*=r.w/m}
+ const lh=s*1.2,top=r.y+r.h/2-lines.length*lh/2;let o='';
+ lines.forEach((l,i)=>{const yb=top+i*lh+lh/2+s*.35,w=mw(l,s,e.bold),x=e.align=='left'?r.x:e.align=='right'?r.x+r.w-w:r.x+(r.w-w)/2;
+  if(font)o+=`<path d="${font.getPath(l,x,yb,s).toPathData(3)}" fill="${e.color}"/>`;
+  else{const a=e.align=='left'?'start':e.align=='right'?'end':'middle',ax=e.align=='left'?r.x:e.align=='right'?r.x+r.w:r.x+r.w/2;
+   o+=`<text x="${ax}" y="${yb}" font-size="${s}" text-anchor="${a}" font-family="Georgia,serif" font-weight="${e.bold?700:400}" fill="${e.color}">${esc(l)}</text>`}});
+ return o}
+function svg(ex){const g=G();let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S.W} ${S.H}" ${ex?`width="${S.W}mm" height="${S.H}mm"`:`style="width:${Math.min(S.W*3.2,760)}px;touch-action:none"`}><rect width="${S.W}" height="${S.H}" fill="${S.bg}"/>`;
+ if(!ex&&S.grid&&g.cols*g.rows<3000)for(let c=0;c<g.cols;c++)for(let r=0;r<g.rows;r++)o+=`<rect x="${g.ox+c*g.p}" y="${g.oy+r*g.p}" width="${S.cell}" height="${S.cell}" fill="#1f5eff" fill-opacity=".05" stroke="#1f5eff" stroke-opacity=".35" stroke-width=".15"/>`;
+ S.els.forEach((e,i)=>{const r=R(e,g);
+  if(e.t=='frame')o+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" rx="${e.radius}" fill="${e.fillOn?e.fill:'none'}" stroke="${e.color}" stroke-width="${e.stroke}"/>`;
+  else if(e.t=='img'){if(e.src)o+=`<clipPath id="k${i}"><rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/></clipPath><image href="${e.src}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" preserveAspectRatio="xMidYMid ${e.fit}" clip-path="url(#k${i})"/>`;
+   else if(!ex)o+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="#8883" stroke="#888" stroke-dasharray="1.2 1" stroke-width=".25"/><text x="${r.x+r.w/2}" y="${r.y+r.h/2+1}" font-size="3" text-anchor="middle" fill="#888">imagen</text>`}
+  else o+=textSVG(e,r);
+  if(!ex)o+=`<rect data-i="${i}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="transparent" style="cursor:move"/>`});
+ if(!ex&&S.sel>=0&&S.els[S.sel]){const r=R(S.els[S.sel],g);o+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="none" stroke="#1f5eff" stroke-width=".5" stroke-dasharray="2 1" pointer-events="none"/><circle data-i="${S.sel}" data-h="1" cx="${r.x+r.w}" cy="${r.y+r.h}" r="2.2" fill="#1f5eff" stroke="#fff" stroke-width=".5" style="cursor:nwse-resize"/>`}
+ return o+'</svg>'}
+function draw(){$('#cv').innerHTML=svg(false);const g=G();$('#gi').textContent=`Cuadrícula: ${g.cols} × ${g.rows} cuadritos, centrada en la hoja.`;
+ $('#ls').innerHTML=S.els.map((e,i)=>`<div class="li ${i==S.sel?'on':''}" onclick="sel(${i})">${{text:'T',img:'▣',frame:'□'}[e.t]} ${esc(e.t=='text'?String(e.text).split('\n')[0].slice(0,22):e.t=='img'?'Imagen':'Marco')}</div>`).join('')||'<p class="hint">Todavía no hay elementos.</p>'}
+const F=(l,k,e,t='text',x='')=>`<label ${t=='checkbox'?'class="ck"':''}>${t=='checkbox'?'':l}<input type="${t}" ${t=='checkbox'?(e[k]?'checked':''):`value="${e[k]}"`} ${x} oninput="up('${k}',this)">${t=='checkbox'?l:''}</label>`;
+const SEL=(l,k,e,opts)=>`<label>${l}<select oninput="up('${k}',this)">${opts.map(([v,n])=>`<option value="${v}" ${e[k]==v?'selected':''}>${n}</option>`).join('')}</select></label>`;
+function props(){const e=S.els[S.sel];if(!e){$('#pp').innerHTML='<p class="hint">Elegí un elemento en la hoja o en la lista.</p>';return}
+ let h='<div class="g2">'+['c:Columna','r:Fila','cs:Ancho (cuadritos)','rs:Alto (cuadritos)'].map(s=>{const[k,l]=s.split(':');return F(l,k,e,'number','step=1 min='+(k[1]=='s'?1:0))}).join('')+'</div><div class="g2" style="margin-top:8px">';
+ if(e.t=='text')h=`<label style="margin-bottom:8px">Texto<textarea oninput="up('text',this)">${esc(e.text)}</textarea></label>`+h+F('Tamaño (pt)','size',e,'number','step=1 min=1')+F('Color','color',e,'color')+SEL('Alineación','align',e,[['left','Izquierda'],['center','Centro'],['right','Derecha']])+'<div>'+F('Negrita','bold',e,'checkbox')+F('Ajustar al recuadro','fit',e,'checkbox')+'</div>';
+ if(e.t=='img')h+=`<label style="grid-column:1/3">Imagen<input type="file" accept="image/*" onchange="upImg(this)"></label>`+SEL('Encaje','fit',e,[['meet','Entera'],['slice','Rellenar']]);
+ if(e.t=='frame')h+=F('Grosor (mm)','stroke',e,'number','step=0.1 min=0')+F('Color','color',e,'color')+F('Esquinas (mm)','radius',e,'number','step=0.5 min=0')+F('Relleno','fill',e,'color')+F('Usar relleno','fillOn',e,'checkbox');
+ h+='</div><div class="row"><button onclick="mv(-1)">Atrás</button><button onclick="mv(1)">Adelante</button><button onclick="dup()">Duplicar</button><button onclick="del()">Borrar</button></div>';$('#pp').innerHTML=h}
+function up(k,el){const e=S.els[S.sel];e[k]=el.type=='checkbox'?el.checked:el.type=='number'?+el.value:el.value;draw()}
+function upImg(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{S.els[S.sel].src=r.result;draw()};r.readAsDataURL(f)}
+function sel(i){S.sel=i;props();draw()}
+function add(t){const g=G();S.els.push(mk(t,{c:Math.floor(g.cols/4),r:Math.floor(g.rows/4)}));sel(S.els.length-1)}
+function del(){S.els.splice(S.sel,1);S.sel=-1;props();draw()}
+function dup(){S.els.push(Object.assign({},S.els[S.sel],{c:S.els[S.sel].c+1,r:S.els[S.sel].r+1}));sel(S.els.length-1)}
+function mv(d){const i=S.sel,j=i+d;if(j<0||j>=S.els.length)return;[S.els[i],S.els[j]]=[S.els[j],S.els[i]];S.sel=j;draw()}
+const cv=$('#cv');
+cv.addEventListener('pointerdown',ev=>{const t=ev.target.closest('[data-i]');if(!t)return;const i=+t.dataset.i,e=S.els[i];S.sel=i;props();D={i,h:t.dataset.h,x:ev.clientX,y:ev.clientY,c:e.c,r:e.r,cs:e.cs,rs:e.rs,k:S.W/cv.querySelector('svg').getBoundingClientRect().width};cv.setPointerCapture(ev.pointerId);draw()});
+cv.addEventListener('pointermove',ev=>{if(!D)return;const g=G(),e=S.els[D.i],dx=Math.round((ev.clientX-D.x)*D.k/g.p),dy=Math.round((ev.clientY-D.y)*D.k/g.p);
+ if(D.h){e.cs=Math.max(1,Math.min(g.cols-e.c,D.cs+dx));e.rs=Math.max(1,Math.min(g.rows-e.r,D.rs+dy))}
+ else{e.c=Math.max(0,Math.min(g.cols-e.cs,D.c+dx));e.r=Math.max(0,Math.min(g.rows-e.rs,D.r+dy))}
+ draw()});
+cv.addEventListener('pointerup',()=>{if(D){D=null;props()}});
+$('#cfg').addEventListener('input',ev=>{const k=ev.target.dataset.k;if(!k)return;const t=ev.target;S[k]=t.type=='checkbox'?t.checked:t.type=='number'?Math.max(+t.min||0,+t.value||0):t.value;draw()});
+function cfg(){document.querySelectorAll('#cfg [data-k]').forEach(i=>{const v=S[i.dataset.k];i.type=='checkbox'?i.checked=v:i.value=v})}
+function load(k){const t=TPL[k];Object.assign(S,{W:t.W,H:t.H,cell:t.cell,gap:t.gap,m:t.m,sel:-1,els:t.els.map(e=>Object.assign({},e))});cfg();props();draw()}
+$('#tpl').innerHTML=Object.entries(TPL).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
+$('#tpl').value='tarjeta';$('#tpl').onchange=ev=>load(ev.target.value);
+$('#ff').onchange=ev=>{const f=ev.target.files[0];if(!f)return;f.arrayBuffer().then(b=>{try{font=opentype.parse(b);$('#fs').textContent='Fuente cargada: '+f.name+'. El texto ahora es curvas.';draw()}catch(x){$('#fs').textContent='No se pudo leer esa fuente. Probá con otro archivo TTF u OTF.'}})};
+const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+const raster=(jpg)=>new Promise((ok,no)=>{const i=new Image(),k=300/25.4;i.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(S.W*k);c.height=Math.round(S.H*k);const x=c.getContext('2d');if(jpg){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(i,0,0,c.width,c.height);ok(c)};i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(true))});
+async function ex(f){const note=font?'':' Sin fuente cargada el texto se exporta como texto editable, no como curvas.';
+ try{if(f=='svg')dl(new Blob([svg(true)],{type:'image/svg+xml'}),'diseno.svg');
+ else if(f=='png'){(await raster(false)).toBlob(b=>dl(b,'diseno.png'))}
+ else if(f=='jpg'){(await raster(true)).toBlob(b=>dl(b,'diseno.jpg'),'image/jpeg',.95)}
+ else{const d=new jspdf.jsPDF({orientation:S.W>=S.H?'l':'p',unit:'mm',format:[S.W,S.H]});
+  try{const h=document.createElement('div');h.style.cssText='position:fixed;left:-9999px';h.innerHTML=svg(true);document.body.appendChild(h);await d.svg(h.firstChild,{x:0,y:0,width:S.W,height:S.H});h.remove()}
+  catch(x){d.addImage((await raster(true)).toDataURL('image/jpeg',.95),'JPEG',0,0,S.W,S.H)}
+  d.save('diseno.pdf')}
+ $('#es').textContent='Listo, se descargó el archivo.'+note}catch(x){$('#es').textContent='No se pudo exportar. Revisá que las imágenes se hayan cargado bien.'}}
+load('tarjeta');
+</script>
+</body>
+</html>

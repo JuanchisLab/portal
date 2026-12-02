@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Texto a curvas soldadas</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--mut:#6b6b66;--line:#dcdad3;--acc:#1f5fd6;--accink:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--card:#212121;--ink:#f1f0ec;--mut:#9a9a94;--line:#3a3a37;--acc:#6c9cff;--accink:#101010}}
+:root[data-theme="dark"]{--bg:#161616;--card:#212121;--ink:#f1f0ec;--mut:#9a9a94;--line:#3a3a37;--acc:#6c9cff;--accink:#101010}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:0 0 4px}
+p.sub{margin:0 0 16px;color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px}
+textarea,select,input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+button,.btn{display:inline-block;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+input[type=file]{display:none}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.95rem}
+#prev{overflow-x:auto;background:#fff;border-radius:8px;border:1px solid var(--line);padding:8px;min-height:100px}
+#prev svg{max-width:100%;height:auto;display:block;margin:0 auto}
+#msg{font-size:.85rem;color:var(--mut);margin-top:8px}
+details.card>summary{cursor:pointer;font-weight:600;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card[open]>summary{margin-bottom:4px}
+#dim{font-size:.9rem;margin-top:10px;font-weight:600}
+.hint{font-size:.8rem;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<h1>Texto a curvas soldadas</h1>
+<p class="sub">Escribí, elegí o subí tu tipografía y descargá un SVG con las letras unidas en una sola forma. Todo se procesa en tu equipo.</p>
+
+<div class="card">
+<label for="txt">Texto</label>
+<textarea id="txt">Hola mundo</textarea>
+<div class="row">
+<div><label for="fsel">Tipografía</label><select id="fsel"><option value="">— Subí una fuente —</option></select></div>
+<div><label for="size" id="sizeLbl">Tamaño (px)</label><input id="size" type="number" value="200" min="0.1" step="any"></div>
+<div><label for="ls">Espaciado (em)</label><input id="ls" type="number" value="0" step="0.01"></div>
+<div><label for="lh">Interlineado</label><input id="lh" type="number" value="1.2" step="0.05" min="0.5"></div>
+</div>
+<div class="btns">
+<label class="btn" for="file" style="margin:0;color:var(--ink)">Subir fuentes (.ttf .otf .woff)</label>
+<input id="file" type="file" multiple>
+
+</div>
+<label class="chk"><input id="weld" type="checkbox" checked> Soldar letras superpuestas (unir en una sola curva)</label>
+<div id="msg"></div>
+</div>
+
+<details class="card" id="cfg">
+<summary>⚙ Configuración de medidas</summary>
+<div class="row">
+<div><label for="unit">Unidad de medida</label><select id="unit">
+<option value="px">Píxeles (px)</option>
+<option value="mm">Milímetros (mm)</option>
+<option value="cm">Centímetros (cm)</option>
+<option value="in">Pulgadas (in)</option>
+<option value="pt">Puntos (pt)</option>
+<option value="pc">Picas (pc)</option>
+</select></div>
+<div><label for="dpi">Resolución (DPI)</label><input id="dpi" type="number" value="96" min="1" step="any"></div>
+</div>
+<label class="chk"><input id="units" type="checkbox" checked> Incluir la unidad en el SVG (ancho y alto reales)</label>
+<div class="hint">El tamaño de la tipografía se escribe en la unidad elegida. Con 96 DPI se usa el estándar web; con 72 DPI, el de Illustrator. Al cambiar de unidad, el tamaño se convierte solo.</div>
+</details>
+
+<div class="card">
+<div id="prev"></div>
+<div id="dim"></div>
+<div class="btns">
+<button id="dl" class="pri" type="button">Descargar SVG</button>
+<button id="cp" type="button">Copiar código SVG</button>
+<button id="cc" type="button">Copiar curva (para pegar)</button>
+</div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/opentype.js/1.3.4/opentype.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paper.js/0.12.17/paper-core.min.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var PRE=[["Pacifico","pacifico"],["Dancing Script","dancing-script"],["Great Vibes","great-vibes"],["Sacramento","sacramento"],["Satisfy","satisfy"],["Lobster","lobster"],["Kaushan Script","kaushan-script"],["Caveat","caveat"],["Playfair Display","playfair-display"],["Montserrat","montserrat"],["Roboto","roboto"],["Bebas Neue","bebas-neue"],["Anton","anton"]];
+ var fonts=PRE.map(function(p){return {name:p[0],url:"https://cdn.jsdelivr.net/fontsource/fonts/"+p[1]+"@latest/latin-400-normal.woff"}}),svgOut="";
+ (function(){var s=$("fsel");s.innerHTML="";fonts.forEach(function(f,i){var o=document.createElement("option");o.value=i;o.textContent=f.name;s.appendChild(o)});s.value=0})();
+paper.setup(new paper.Size(10,10));
+
+function msg(t){$("msg").textContent=t||""}
+function addFont(buf,name){
+  try{
+    var f=opentype.parse(buf);
+    fonts.push({name:name,font:f});
+    var o=document.createElement("option");
+    o.value=fonts.length-1;o.textContent=name;
+    $("fsel").appendChild(o);
+    $("fsel").value=fonts.length-1;
+    return true;
+  }catch(e){msg("No pude leer «"+name+"». Probá con .ttf, .otf o .woff.");return false}
+}
+function clearPlaceholder(){var f=$("fsel").firstChild;if(f&&f.value===""&&fonts.length)f.remove()}
+
+$("file").addEventListener("change",function(e){
+  var files=Array.prototype.slice.call(e.target.files),n=files.length;
+  files.forEach(function(file){
+    var r=new FileReader();
+    r.onload=function(){addFont(r.result,file.name.replace(/\.[^.]+$/,""));clearPlaceholder();render();};
+    r.readAsArrayBuffer(file);
+  });
+  e.target.value="";
+});
+
+var lb=$("local");if(lb)lb.addEventListener("click",async function(){
+  if(!window.queryLocalFonts){msg("Tu navegador no permite leer fuentes instaladas. Subí el archivo de la fuente.");return}
+  try{
+    msg("Cargando fuentes…");
+    var list=await window.queryLocalFonts();
+    var sel=$("fsel");
+    sel.innerHTML="";
+    fonts=[];
+    list.forEach(function(fd){
+      fonts.push({name:fd.fullName,fd:fd});
+      var o=document.createElement("option");
+      o.value=fonts.length-1;o.textContent=fd.fullName;sel.appendChild(o);
+    });
+    msg(list.length+" fuentes disponibles.");
+    await render();
+  }catch(e){msg("No se otorgó permiso para leer las fuentes. Subí el archivo de la fuente.")}
+});
+
+async function getFont(){
+  var i=$("fsel").value;if(i==="")return null;
+  var e=fonts[+i];
+  if(!e.font&&e.url){
+    try{msg("Cargando fuente…");var r=await fetch(e.url);if(!r.ok)throw 0;e.font=opentype.parse(await r.arrayBuffer());msg("")}
+    catch(x){msg("No pude cargar esta fuente (sin internet o bloqueada). Subí el archivo.");return null}
+  }
+  if(!e.font&&e.fd){
+    try{var b=await e.fd.blob();e.font=opentype.parse(await b.arrayBuffer())}
+    catch(x){msg("Esta fuente no se pudo leer. Probá subiendo el archivo.");return null}
+  }
+  return e.font;
+}
+
+var tok=0,tmr=null;
+function later(){clearTimeout(tmr);msg("Calculando…");tmr=setTimeout(render,350)}
+function tick(){return new Promise(function(r){setTimeout(r,20)})}
+function uniteAll(a){
+  while(a.length>1){
+    var n=[];
+    for(var i=0;i<a.length;i+=2){n.push(i+1<a.length?a[i].unite(a[i+1],{insert:false}):a[i])}
+    a=n;
+  }
+  return a[0];
+}
+async function render(){
+  var my=++tok;
+  var font=await getFont();
+  if(my!==tok)return;
+  if(!font){$("prev").innerHTML='<p style="color:#666;margin:8px">Subí una tipografía para empezar.</p>';svgOut="";return}
+  var size=(+$("size").value||200)*ppu(),ls=+$("ls").value||0,lh=+$("lh").value||1.2;
+  var lines=$("txt").value.split("\n"),parts=[];
+  lines.forEach(function(line,i){
+    var y=size+i*size*lh;
+    font.forEachGlyph(line,0,y,size,{letterSpacing:ls,kerning:true},function(g,x,yy,fs){
+      var d=g.getPath(x,yy,fs).toPathData(3);
+      if(d&&d.length>1)parts.push(d);
+    });
+  });
+  if(!parts.length){$("prev").innerHTML="";svgOut="";return}
+  var d;
+  if($("weld").checked){
+    msg("Soldando…");
+    await tick();
+    if(my!==tok)return;
+    var res=uniteAll(parts.map(function(p){return new paper.CompoundPath({pathData:p,insert:false})}));
+    if(my!==tok)return;
+    d=res.pathData;
+    var b=res.bounds;
+    msg("Listo: "+parts.length+" letras unidas en 1 curva.");
+    build(d,b.x,b.y,b.width,b.height);
+  }else{
+    var all=new paper.CompoundPath(parts.join(" "));
+    var b2=all.bounds;
+    d=parts.join(" ");
+    msg("");
+    build(d,b2.x,b2.y,b2.width,b2.height);
+  }
+}
+function build(d,x,y,w,h){
+  var pad=Math.max(w,h)*0.03+2;
+  var vb=[x-pad,y-pad,w+pad*2,h+pad*2].map(function(n){return +n.toFixed(2)}).join(" ");
+  var u=$("unit").value,k=ppu(),wu=$("units").checked?u:"";
+  var ow=+((w+pad*2)/k).toFixed(3),oh=+((h+pad*2)/k).toFixed(3);
+  svgOut='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" width="'+ow+wu+'" height="'+oh+wu+'"><path fill="#000" fill-rule="nonzero" d="'+d+'"/></svg>';
+  $("prev").innerHTML=svgOut;
+  $("dim").textContent="Medida final: "+ow+" × "+oh+" "+u;
+}
+function ppu(u){
+  var dpi=+$("dpi").value||96;
+  return {px:1,pt:dpi/72,pc:dpi/6,mm:dpi/25.4,cm:dpi/2.54,in:dpi}[u||$("unit").value];
+}
+var curUnit="px";
+function save(){try{localStorage.setItem("t2c",JSON.stringify({unit:$("unit").value,dpi:$("dpi").value,units:$("units").checked}))}catch(e){}}
+(function(){try{var c=JSON.parse(localStorage.getItem("t2c")||"null");if(c){$("unit").value=c.unit;$("dpi").value=c.dpi;$("units").checked=c.units;curUnit=c.unit;$("sizeLbl").textContent="Tamaño ("+c.unit+")";$("size").value=+(200/ppu(c.unit)).toFixed(3)}}catch(e){}})();
+$("unit").addEventListener("change",function(){
+  var nu=$("unit").value;
+  $("size").value=+((+$("size").value||0)*ppu(curUnit)/ppu(nu)).toFixed(3);
+  curUnit=nu;$("sizeLbl").textContent="Tamaño ("+nu+")";save();render();
+});
+["dpi","units"].forEach(function(id){$(id).addEventListener("input",function(){save();later()})});
+
+["txt","size","ls","lh","weld","fsel"].forEach(function(id){$(id).addEventListener("input",later)});
+$("dl").addEventListener("click",function(){
+  if(!svgOut)return;
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([svgOut],{type:"image/svg+xml"}));
+  a.download="texto-curvas.svg";document.body.appendChild(a);a.click();a.remove();
+});
+$("cp").addEventListener("click",function(){
+  if(!svgOut)return;
+  try{navigator.clipboard.writeText(svgOut).then(function(){msg("Código SVG copiado.")},function(){msg("No se pudo copiar.")})}catch(e){msg("No se pudo copiar.")}
+});
+$("cc").addEventListener("click",function(){
+  if(!svgOut)return;
+  var ok="Curva copiada. Pegala con Ctrl/Cmd+V en tu programa de diseño.";
+  var fail="No se pudo copiar. Usá «Copiar código SVG» o «Descargar SVG».";
+  var h=function(e){e.preventDefault();e.clipboardData.setData("image/svg+xml",svgOut);e.clipboardData.setData("text/plain",svgOut)};
+  var done=false;
+  document.addEventListener("copy",h);
+  try{done=document.execCommand("copy")}catch(e){}
+  document.removeEventListener("copy",h);
+  if(done){msg(ok);return}
+  try{
+    var it={"text/plain":new Blob([svgOut],{type:"text/plain"})};
+    if(window.ClipboardItem&&ClipboardItem.supports&&ClipboardItem.supports("image/svg+xml"))it["image/svg+xml"]=new Blob([svgOut],{type:"image/svg+xml"});
+    navigator.clipboard.write([new ClipboardItem(it)]).then(function(){msg(ok)},function(){msg(fail)});
+  }catch(e){
+    try{navigator.clipboard.writeText(svgOut).then(function(){msg(ok)},function(){msg(fail)})}catch(x){msg(fail)}
+  }
+});
+render();
+})();
+</script>
+</body>
+</html>
