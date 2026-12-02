@@ -1,0 +1,57 @@
+
+name: Sincronizar aplicaciones
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/sync-apps.yml
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar portal
+        uses: actions/checkout@v4
+
+      - name: Descargar aplicaciones originales
+        run: |
+          git clone --depth 1 https://github.com/JuanchisToledo/Estudiar.git /tmp/Estudiar
+          git clone --depth 1 https://github.com/JuanchisToledo/TallerDG.git /tmp/TallerDG
+          git clone --depth 1 https://github.com/JuanchisToledo/Textoacurva.git /tmp/Textoacurva
+
+      - name: Copiar aplicaciones al portal
+        run: |
+          mkdir -p focuslab gridlab typelab
+          rsync -a --delete --exclude='.git' /tmp/Estudiar/ focuslab/
+          rsync -a --delete --exclude='.git' /tmp/TallerDG/ gridlab/
+          rsync -a --delete --exclude='.git' /tmp/Textoacurva/ typelab/
+
+      - name: Adaptar caché de FocusLab
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("focuslab/sw.js")
+          s = p.read_text()
+          s = s.replace("var C='estudio-v1';", "var C='focuslab-v1';")
+          s = s.replace("k.filter(function(x){return x!==C})",
+                        "k.filter(function(x){return x.indexOf('focuslab-')===0&&x!==C})")
+          p.write_text(s)
+          PY
+
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add focuslab gridlab typelab
+          if ! git diff --cached --quiet; then
+            git commit -m "Integrar y sincronizar las tres aplicaciones"
+            git push origin HEAD:main
+          fi
+          
