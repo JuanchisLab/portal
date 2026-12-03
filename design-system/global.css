@@ -56,21 +56,60 @@ html[data-jl-fontscale="xlarge"]{font-size:20px}
 @media(prefers-reduced-motion:reduce){html:not([data-jl-motion="on"]) *,html:not([data-jl-motion="on"]) *::before,html:not([data-jl-motion="on"]) *::after{animation:none!important;transition:none!important}}
 
 
-/* El marco exterior de la página queda neutro; cada aplicación conserva
-   su propia tarjeta independiente. */
-body > main, body main {
+
+
+/* Portal principal: el contenedor de la grilla nunca es una tarjeta. */
+body > main > .apps,
+body main > .apps,
+.apps {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-rows: minmax(175px, 1fr) !important;
+  gap: 16px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   background: transparent !important;
   border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Cada enlace es una tarjeta separada, con idénticas dimensiones. */
+.apps > a.app,
+.apps > .app {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 175px !important;
+  box-sizing: border-box !important;
+  border: 1px solid var(--jl-border) !important;
+  border-radius: var(--jl-radius) !important;
+  background: var(--jl-surface) !important;
   box-shadow: none !important;
 }
 
-/* Las tarjetas de aplicaciones tienen dimensiones uniformes. */
-.apps {
-  grid-auto-rows: 1fr;
-  align-items: stretch;
+html[data-jl-surface="outline"] .apps > a.app,
+html[data-jl-surface="outline"] .apps > .app {
+  background: transparent !important;
+  border: 1px solid var(--jl-border) !important;
+  box-shadow: none !important;
 }
-.apps > .app {
-  height: 100%;
-  min-height: 175px;
-  box-sizing: border-box;
+
+html[data-jl-surface="glass"] .apps > a.app,
+html[data-jl-surface="glass"] .apps > .app {
+  background: color-mix(in srgb, var(--jl-surface) 78%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--jl-border) 75%, transparent) !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+html[data-jl-surface="elevated"] .apps > a.app,
+html[data-jl-surface="elevated"] .apps > .app {
+  box-shadow: var(--jl-shadow) !important;
+}
+
+@media (max-width: 560px) {
+  .apps {
+    grid-template-columns: 1fr !important;
+  }
 }
