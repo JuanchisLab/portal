@@ -11,7 +11,7 @@
   <meta name="msapplication-config" content="./jl-browserconfig.xml">
   <meta name="msapplication-TileColor" content="#06152d">
   <meta name="theme-color" content="#06152d">
-  <link rel="stylesheet" href="./design-system/global.css">
+  <link rel="stylesheet" href="./design-system/global.css?v=cards-20261203-2">
   <title>JUANCHIS LAB</title>
   <style>
     :root {
@@ -95,6 +95,47 @@
       color: #77778c;
       text-align: center;
       font-size: .85rem;
+    }
+  </style>
+
+  <style id="portal-independent-app-cards">
+    /* La grilla solo distribuye; no debe verse como una tarjeta. */
+    body > main > section.apps,
+    body > main .apps {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      grid-auto-rows: minmax(220px, 1fr) !important;
+      gap: 16px !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      outline: 0 !important;
+    }
+    body > main .apps > a.app {
+      display: block !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      min-height: 220px !important;
+      height: 100% !important;
+      padding: 24px !important;
+      border: 1px solid rgba(190,205,230,.30) !important;
+      border-radius: 18px !important;
+      background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025)) !important;
+      box-shadow: 0 5px 18px rgba(0,0,0,.12) !important;
+    }
+    body > main .apps > a.app:hover,
+    body > main .apps > a.app:focus-visible {
+      border-color: rgba(155,123,255,.8) !important;
+      background: rgba(35,42,62,.92) !important;
+    }
+    @media (max-width: 560px) {
+      body > main > section.apps,
+      body > main .apps {
+        grid-template-columns: 1fr !important;
+      }
     }
   </style>
 </head>
