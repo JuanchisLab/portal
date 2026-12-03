@@ -19,13 +19,13 @@ function load(){try{return Object.assign({},defaults,JSON.parse(localStorage.get
 var state=load(),preview=null;
 function current(){return preview||state}
 function hex(v){return /^#[0-9a-f]{6}$/i.test(v||"")}
-var keys=["Fondo general","Color principal","Color de acento","Tarjetas","Campos","Bordes","Texto principal","Texto secundario"];
-var vars=["--jl-bg","--jl-primary","--jl-accent","--jl-surface","--jl-field","--jl-border","--jl-text","--jl-muted"];
-function palette(s){var t=themes[s.theme]||themes.ocean;return t.c.map(function(v,i){return s.colors&&hex(s.colors[i])?s.colors[i]:v})}
+var keys=["Fondo general","Color principal","Color de acento","Tarjetas","Campos","Bordes","Texto principal","Texto secundario","Éxito","Advertencia","Error","Información"];
+var vars=["--jl-bg","--jl-primary","--jl-accent","--jl-surface","--jl-field","--jl-border","--jl-text","--jl-muted","--jl-success","--jl-warning","--jl-danger","--jl-info"];
+function palette(s){var t=themes[s.theme]||themes.ocean,base=t.c.concat(["#31b987","#e6aa48","#ed6475","#55bde8"]);return base.map(function(v,i){return s.colors&&hex(s.colors[i])?s.colors[i]:v})}
 function apply(s){var c=palette(s);vars.forEach(function(v,i){root.style.setProperty(v,c[i])});
 root.style.setProperty("--jl-font",s.font+",Roboto,system-ui,sans-serif");root.style.setProperty("--jl-radius",(s.radius||14)+"px");root.style.setProperty("--jl-button-radius",(s.buttonRadius||10)+"px");root.style.setProperty("--jl-shadow","0 10px "+Math.round(10+(s.shadow||55)*.3)+"px rgba(0,0,0,"+((s.shadow||55)/350)+")");
-root.dataset.jlTheme=s.mode==="light"?"light":"dark";root.dataset.jlDensity=s.density;root.dataset.jlSurface=s.surface;root.dataset.jlMotion=s.motion==="off"?"off":"on";root.dataset.jlContrast=s.contrast;root.dataset.jlFontscale=s.scale;
-root.style.colorScheme=s.mode==="light"?"light":"dark";
+var light=s.mode==="light"||(s.mode==="system"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches);root.dataset.jlTheme=light?"light":"dark";root.dataset.jlDensity=s.density;root.dataset.jlSurface=s.surface;root.dataset.jlMotion=s.motion==="off"?"off":"on";root.dataset.jlContrast=s.contrast;root.dataset.jlFontscale=s.scale;
+root.style.colorScheme=light?"light":"dark";
 root.style.setProperty("--bg",c[0]);root.style.setProperty("--panel",c[3]);root.style.setProperty("--card",c[3]);root.style.setProperty("--pn",c[3]);root.style.setProperty("--field",c[4]);root.style.setProperty("--ink",c[6]);root.style.setProperty("--tx",c[6]);root.style.setProperty("--text",c[6]);root.style.setProperty("--mut",c[7]);root.style.setProperty("--mu",c[7]);root.style.setProperty("--mute",c[7]);root.style.setProperty("--line",c[5]);root.style.setProperty("--ln",c[5]);root.style.setProperty("--border",c[5]);root.style.setProperty("--focus",c[2]);root.style.setProperty("--acc",c[1]);root.style.setProperty("--accent",c[2]);root.style.setProperty("--primary",c[1]);
 }
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));status("Preferencias guardadas en este dispositivo.")}catch(e){status("No se pudo guardar la configuración.")}}
