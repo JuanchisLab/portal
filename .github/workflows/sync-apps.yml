@@ -47,6 +47,25 @@ jobs:
           p.write_text(s)
           PY
 
+
+      - name: Integrar sistema global de diseño
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          apps = [Path("focuslab/index.html"), Path("gridlab/index.html"), Path("typelab/index.html"), Path("planelab/index.html")]
+          for p in apps:
+              if not p.exists():
+                  continue
+              s = p.read_text()
+              css = '<link rel="stylesheet" href="../design-system/global.css">'
+              js = '<script src="../design-system/global.js" defer></script>'
+              if css not in s:
+                  s = s.replace("</head>", "  " + css + "\\n</head>", 1)
+              if js not in s:
+                  s = s.replace("</body>", "  " + js + "\\n</body>", 1)
+              p.write_text(s)
+          PY
+
       - name: Guardar cambios
         run: |
           git config user.name "github-actions[bot]"
