@@ -18,9 +18,9 @@ html[data-jl-density="normal"]{--jl-gap:1}
 html[data-jl-density="spacious"]{--jl-gap:1.22}
 html[data-jl-density="compact"] main{gap:calc(12px * var(--jl-gap))}
 html[data-jl-density="spacious"] main{gap:calc(20px * var(--jl-gap))}
-html[data-jl-surface="outline"] :where(section,.card,.pn,.bar,.th){box-shadow:none!important;background:transparent!important;border:1px solid var(--jl-border)!important}
+html[data-jl-surface="outline"] :where(section,.card,.pn,.app,.bar,.th){box-shadow:none!important;background:transparent!important;border:1px solid var(--jl-border)!important}
 html[data-jl-surface="elevated"] :where(section,.card,.pn,.app,.bar,.th){box-shadow:var(--jl-shadow)!important}
-html[data-jl-surface="glass"] :where(section,.card,.pn,.bar,.th){background:color-mix(in srgb,var(--jl-surface) 78%,transparent)!important;backdrop-filter:blur(12px);border:1px solid color-mix(in srgb,var(--jl-border) 75%,transparent)!important}
+html[data-jl-surface="glass"] :where(section,.card,.pn,.app,.bar,.th){background:color-mix(in srgb,var(--jl-surface) 78%,transparent)!important;backdrop-filter:blur(12px);border:1px solid color-mix(in srgb,var(--jl-border) 75%,transparent)!important}
 html[data-jl-contrast="high"]{--jl-border-width:2px}
 html[data-jl-contrast="high"] :where(section,.card,.pn,.app,input,select,textarea,button){border-width:var(--jl-border-width)!important}
 html[data-jl-motion="off"] *,html[data-jl-motion="off"] *::before,html[data-jl-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -55,35 +55,22 @@ html[data-jl-fontscale="xlarge"]{font-size:20px}
 #jl-panel .jl-status{min-height:18px;color:var(--jl-success);font-size:12px}
 @media(prefers-reduced-motion:reduce){html:not([data-jl-motion="on"]) *,html:not([data-jl-motion="on"]) *::before,html:not([data-jl-motion="on"]) *::after{animation:none!important;transition:none!important}}
 
-/* El contenedor general de cada aplicación no debe dibujar una tarjeta exterior. */
+
+/* El marco exterior de la página queda neutro; cada aplicación conserva
+   su propia tarjeta independiente. */
 body > main, body main {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 
-
-/* Los contenedores exteriores de las aplicaciones permanecen neutros
-   en todos los estilos de superficie; solo las tarjetas internas reciben
-   los estilos sólido, outline o glass. */
-:where(.app, .app-shell, .app-container, .workspace, .workspace-container, main) {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+/* Las tarjetas de aplicaciones tienen dimensiones uniformes. */
+.apps {
+  grid-auto-rows: 1fr;
+  align-items: stretch;
 }
-html[data-jl-surface="outline"] :where(.app, .app-shell, .app-container, .workspace, .workspace-container, main) {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-html[data-jl-surface="glass"] :where(.app, .app-shell, .app-container, .workspace, .workspace-container, main) {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+.apps > .app {
+  height: 100%;
+  min-height: 175px;
+  box-sizing: border-box;
 }
