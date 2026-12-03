@@ -54,5 +54,6 @@ jobs:
           git add focuslab gridlab typelab planelab
           if ! git diff --cached --quiet; then
             git commit -m "Integrar y sincronizar PlaneLab"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
