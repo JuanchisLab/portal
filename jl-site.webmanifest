@@ -1,0 +1,20 @@
+{
+  "name": "JUANCHIS LAB",
+  "short_name": "JuanchisLab",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#06152d",
+  "theme_color": "#06152d",
+  "icons": [
+    {
+      "src": "./jl-android-chrome-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./jl-android-chrome-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
