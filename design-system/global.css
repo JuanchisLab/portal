@@ -54,3 +54,10 @@ html[data-jl-fontscale="xlarge"]{font-size:20px}
 #jl-panel .jl-preview button{margin:4px 4px 0 0}
 #jl-panel .jl-status{min-height:18px;color:var(--jl-success);font-size:12px}
 @media(prefers-reduced-motion:reduce){html:not([data-jl-motion="on"]) *,html:not([data-jl-motion="on"]) *::before,html:not([data-jl-motion="on"]) *::after{animation:none!important;transition:none!important}}
+
+/* El contenedor general de cada aplicación no debe dibujar una tarjeta exterior. */
+body > main, body main {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
