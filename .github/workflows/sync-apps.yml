@@ -60,9 +60,9 @@ jobs:
               css = '<link rel="stylesheet" href="../design-system/global.css">'
               js = '<script src="../design-system/global.js" defer></script>'
               if css not in s:
-                  s = s.replace("</head>", "  " + css + "\\n</head>", 1)
+                  s = s.replace("</head>", "  " + css + "\n</head>", 1)
               if js not in s:
-                  s = s.replace("</body>", "  " + js + "\\n</body>", 1)
+                  s = s.replace("</body>", "  " + js + "\n</body>", 1)
               p.write_text(s)
           PY
 
