@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vistas de pieza 3D</title>
+<style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#1b2430;--mute:#5d6b7a;--line:#cfd6dd;--acc:#0b5fa5}
+@media (prefers-color-scheme:dark){:root{--bg:#161b22;--panel:#1f262f;--ink:#e6ebf0;--mute:#93a1b0;--line:#34404c;--acc:#5ab0f5}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:20px}
+h1{font-size:1.4rem;margin:0 0 4px}
+p.sub{margin:0 0 16px;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px}
+button,select,label.file{font:inherit;padding:8px 14px;border-radius:5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.main,label.file{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}
+#status{color:var(--mute);margin-left:auto}
+#drop{margin-top:14px;display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){#drop{grid-template-columns:1.2fr 1fr}}
+#view{background:#fff;border:1px solid var(--line);border-radius:6px;height:420px;position:relative}
+#view canvas{width:100%!important;height:100%!important;display:block}
+#hint{position:absolute;inset:0;display:grid;place-items:center;color:#667;text-align:center;padding:20px;pointer-events:none}
+#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}
+.th{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px;text-align:center}
+.th img{width:100%;display:block;background:#fff;border-radius:3px}
+.th a{display:block;margin-top:4px;color:var(--acc);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Vistas de una pieza 3D</h1>
+<p class="sub">Cargá un archivo STEP, STL u OBJ y exportá todas las vistas como imágenes o en un PDF. Todo se procesa en tu navegador.</p>
+<div class="bar">
+  <label class="file">Elegir archivo<input id="f" type="file" accept=".step,.stp,.stl,.obj"></label>
+  <select id="up" title="Eje vertical de la pieza">
+    <option value="y">Eje vertical: Y</option>
+    <option value="z">Eje vertical: Z</option>
+  </select>
+  <select id="res" title="Resolución">
+    <option value="800">Imagen 800 px</option>
+    <option value="1400" selected>Imagen 1400 px</option>
+    <option value="2000">Imagen 2000 px</option>
+  </select>
+  <button id="png" disabled>Generar imágenes</button>
+  <button id="pdf" class="main" disabled>Descargar PDF</button>
+  <span id="status">Sin archivo cargado</span>
+</div>
+<div id="drop">
+  <div id="view"><div id="hint">Soltá acá el archivo o usá “Elegir archivo”.<br>Podés girar la pieza con el mouse.</div></div>
+  <div id="thumbs"></div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/occt-import-js.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const VIEWS = [
+  ["Frontal",[0,0,1]],["Posterior",[0,0,-1]],["Izquierda",[-1,0,0]],
+  ["Derecha",[1,0,0]],["Superior",[0,1,0]],["Inferior",[0,-1,0]],
+  ["Isométrica",[1,0.8,1]]
+];
+const box = $("view");
+const renderer = new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setClearColor(0xffffff);
+box.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,0.9));
+const sun = new THREE.DirectionalLight(0xffffff,0.8); scene.add(sun);
+const cam = new THREE.PerspectiveCamera(35,1,0.01,1e6);
+const controls = new THREE.OrbitControls(cam,renderer.domElement);
+let model = null, size = 1, shots = [];
+
+function resize(){
+  const w = box.clientWidth, h = box.clientHeight;
+  renderer.setSize(w,h,false); cam.aspect = w/h; cam.updateProjectionMatrix();
+}
+addEventListener("resize",resize); resize();
+(function loop(){ requestAnimationFrame(loop); sun.position.copy(cam.position); controls.update(); renderer.render(scene,cam); })();
+
+function status(t){ $("status").textContent = t; }
+
+function build(geoms){
+  if (model) scene.remove(model);
+  model = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({color:0xb8c2cc,metalness:.2,roughness:.55,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+  geoms.forEach(g=>{
+    g.computeVertexNormals();
+    model.add(new THREE.Mesh(g,mat));
+    model.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,30),new THREE.LineBasicMaterial({color:0x1b2430})));
+  });
+  applyUp();
+}
+function applyUp(){
+  if(!model) return;
+  model.rotation.set($("up").value==="z" ? -Math.PI/2 : 0,0,0);
+  model.position.set(0,0,0); model.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(model), c = b.getCenter(new THREE.Vector3());
+  model.position.sub(c); model.updateMatrixWorld(true);
+  size = b.getSize(new THREE.Vector3()).length() || 1;
+  scene.add(model);
+  placeCam(cam,[1,0.8,1],size,1);
+  controls.target.set(0,0,0);
+  $("hint").style.display="none";
+  $("png").disabled = $("pdf").disabled = false;
+  shots = []; $("thumbs").innerHTML = "";
+}
+function placeCam(c,dir,s,aspect){
+  const d = new THREE.Vector3(...dir).normalize();
+  c.position.copy(d.multiplyScalar(s*1.8));
+  c.up.set(0,1,0);
+  if (Math.abs(dir[1])>0.99 && dir[0]===0 && dir[2]===0) c.up.set(0,0,-Math.sign(dir[1]));
+  c.lookAt(0,0,0); c.aspect = aspect; c.updateProjectionMatrix();
+}
+$("up").onchange = ()=>{ if(model) applyUp(); };
+
+async function load(file){
+  const ext = file.name.split(".").pop().toLowerCase();
+  status("Leyendo " + file.name + "…");
+  try{
+    const buf = await file.arrayBuffer();
+    if (ext==="stl"){
+      build([new THREE.STLLoader().parse(buf)]);
+    } else if (ext==="obj"){
+      const obj = new THREE.OBJLoader().parse(new TextDecoder().decode(buf)), gs=[];
+      obj.traverse(o=>{ if(o.isMesh) gs.push(o.geometry); });
+      build(gs);
+    } else if (ext==="step" || ext==="stp"){
+      status("Cargando motor STEP (primera vez tarda unos segundos)…");
+      const occt = await occtimportjs({locateFile:n=>"https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/"+n});
+      const r = occt.ReadStepFile(new Uint8Array(buf),null);
+      if(!r.success) throw new Error("STEP no válido");
+      build(r.meshes.map(m=>{
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position",new THREE.Float32BufferAttribute(m.attributes.position.array,3));
+        g.setIndex(m.index.array); return g;
+      }));
+    } else throw new Error("Formato no soportado. Exportá desde SolidWorks a STEP o STL.");
+    status(file.name + " cargado");
+  }catch(e){ status("Error: " + e.message); }
+}
+$("f").onchange = e => e.target.files[0] && load(e.target.files[0]);
+addEventListener("dragover",e=>e.preventDefault());
+addEventListener("drop",e=>{ e.preventDefault(); e.dataTransfer.files[0] && load(e.dataTransfer.files[0]); });
+
+function capture(px){
+  // renderiza cada vista con cámara ortográfica y devuelve [{name,url}]
+  const h = Math.round(px*0.75), prev = renderer.getSize(new THREE.Vector2());
+  renderer.setSize(px,h,false);
+  const half = size*0.62, a = px/h;
+  const oc = new THREE.OrthographicCamera(-half*a,half*a,half,-half,0.01,1e6);
+  const out = VIEWS.map(([name,dir])=>{
+    placeCam(oc,dir,size,a); oc.left=-half*a; oc.right=half*a; oc.top=half; oc.bottom=-half; oc.updateProjectionMatrix();
+    sun.position.copy(oc.position);
+    renderer.render(scene,oc);
+    return {name,url:renderer.domElement.toDataURL("image/png")};
+  });
+  renderer.setSize(prev.x,prev.y,false);
+  return out;
+}
+function showThumbs(){
+  $("thumbs").innerHTML = shots.map(s=>`<div class="th"><img src="${s.url}" alt="${s.name}"><a download="${s.name}.png" href="${s.url}">${s.name} (PNG)</a></div>`).join("");
+}
+$("png").onclick = ()=>{
+  status("Generando vistas…");
+  setTimeout(()=>{ shots = capture(+$("res").value); showThumbs(); status("Listo: tocá cada vista para descargarla"); },30);
+};
+$("pdf").onclick = ()=>{
+  status("Armando PDF…");
+  setTimeout(()=>{
+    shots = capture(1000); showThumbs();
+    const {jsPDF} = window.jspdf, doc = new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+    const W=297,H=210,m=10,cols=3,rows=3,cw=(W-m*2)/cols,ch=(H-m*2-8)/rows;
+    doc.setFontSize(13); doc.text($("status").textContent.replace(" cargado",""),m,m);
+    shots.forEach((s,i)=>{
+      const x=m+(i%cols)*cw, y=m+6+Math.floor(i/cols)*ch;
+      doc.setDrawColor(150); doc.rect(x+1,y+1,cw-2,ch-2);
+      const iw=cw-6, ih=iw*0.75, k=Math.min(1,(ch-12)/ih);
+      doc.addImage(s.url,"PNG",x+3+(iw-iw*k)/2,y+4,iw*k,ih*k);
+      doc.setFontSize(9); doc.text(s.name,x+3,y+ch-3);
+    });
+    doc.save("vistas.pdf"); status("PDF descargado");
+  },30);
+};
+</script>
+</body>
+</html>
