@@ -1,40 +1,129 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10111a">
-  <link rel="stylesheet" href="../design-system/global.css">
-  <title>NexoLab · JUANCHIS LAB</title>
-  <style>
-    :root { color-scheme: dark; --bg:#10111a; --text:#f4f2ff; --muted:#aaa9bd; --accent:#63b8ff; }
-    * { box-sizing:border-box; }
-    body {
-      margin:0; min-height:100vh; padding:24px; display:grid; place-items:center;
-      color:var(--text); background:
-        radial-gradient(ellipse at 18% 12%, rgba(52,125,210,.20), transparent 42%),
-        radial-gradient(ellipse at 85% 88%, rgba(70,90,180,.16), transparent 38%), var(--bg);
-      font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
-    }
-    main { width:min(720px,100%); text-align:center; }
-    .eyebrow { color:var(--accent); font-size:.78rem; font-weight:750; letter-spacing:.24em; text-transform:uppercase; }
-    h1 { margin:16px 0 12px; font-size:clamp(2.8rem,9vw,5.5rem); letter-spacing:-.06em; line-height:1; }
-    p { color:var(--muted); font-size:1.05rem; line-height:1.7; }
-    .status { display:inline-flex; align-items:center; gap:9px; margin:22px 0; padding:10px 15px; border:1px solid rgba(99,184,255,.3); border-radius:999px; background:rgba(99,184,255,.08); color:#b9ddff; font-size:.9rem; }
-    .dot { width:8px; height:8px; border-radius:50%; background:#63b8ff; box-shadow:0 0 12px #63b8ff; }
-    a { display:inline-block; margin-top:12px; padding:12px 18px; border:1px solid rgba(190,205,230,.3); border-radius:12px; color:var(--text); text-decoration:none; }
-    a:hover { border-color:var(--accent); background:rgba(255,255,255,.06); }
-  </style>
-</head>
-<body>
-  <main>
-    <div class="eyebrow">JUANCHIS LAB · BUSINESS MANAGEMENT</div>
-    <h1>NexoLab</h1>
-    <p>Un espacio para administrar, organizar y hacer crecer tu emprendimiento.</p>
-    <div class="status"><span class="dot"></span> Espacio en preparación</div>
-    <p>Próximamente vas a poder centralizar la gestión de tu negocio desde acá.</p>
-    <a href="../">← Volver al portal</a>
-  </main>
-  <script src="../design-system/global.js" defer></script>
-</body>
-</html>
+<html lang="es-AR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Libro de taller</title>
+<!--
+REGLAS DE FIRESTORE (Firebase > Firestore > Reglas). Cada persona solo accede a lo suyo:
+rules_version = '2';
+service cloud.firestore { match /databases/{d}/documents {
+  match /libro_taller/{uid}/{doc=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }
+}}
+-->
+<style>
+:root{--bg:#f6f0e2;--card:#fbf8f0;--ink:#1d2a24;--mut:#5f6b64;--g:#1f4a3a;--gi:#f6f0e2;--rule:#d9d0bb;--warn:#b4532a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+h1,h2,.brand b{font-family:Georgia,"Times New Roman",serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 14px;padding-top:calc(8px + env(safe-area-inset-top,0px));background:#ece5d2;border-bottom:1px solid var(--rule)}
+.brand{display:flex;align-items:center;gap:8px;font-size:1.05rem}.mark{width:32px;height:32px;border-radius:8px;background:var(--g);color:var(--gi);display:grid;place-items:center;font:700 1.2rem Georgia,serif}
+nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;min-width:0}nav::-webkit-scrollbar{display:none}
+nav a{flex-shrink:0;padding:8px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;white-space:nowrap}nav a.on{background:var(--g);color:var(--gi)}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:20px}
+h1{margin:0;font-size:1.7rem}h2{font-size:1.1rem;margin:28px 0 10px}.sub{color:var(--mut);margin:2px 0 0;font-size:.9rem}
+button{font:inherit;cursor:pointer;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+button.pri{background:var(--g);color:var(--gi);border-color:var(--g);font-weight:600}button.ghost{border-color:transparent;background:none;padding:0 8px}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.kpi{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px}.kpi.hi{background:var(--g);color:var(--gi)}
+.kpi small{display:block;font-size:.75rem;opacity:.8}.kpi b{font:600 1.5rem Georgia,serif}
+.tw{border:1px solid var(--rule);border-radius:10px;background:var(--card);overflow-x:auto}table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);background:#efe8d6;padding:8px 10px;white-space:nowrap}td{padding:8px 10px;border-top:1px solid var(--rule)}td.act{text-align:right;white-space:nowrap}
+.bad{display:inline-block;padding:1px 8px;border:1px solid var(--warn);color:var(--warn);border-radius:99px;font-size:.75rem}.empty{color:var(--mut)}
+dialog{border:1px solid var(--rule);border-radius:12px;background:var(--card);color:var(--ink);width:min(460px,calc(100vw - 24px));max-height:88dvh;padding:20px}dialog::backdrop{background:rgb(0 0 0/.4)}
+label{display:block;font-size:.85rem;font-weight:600;margin:10px 0}input,select,textarea{display:block;width:100%;margin-top:4px;min-height:42px;padding:8px 10px;font:inherit;font-weight:400;border:1px solid var(--rule);border-radius:8px;background:#fff;color:#111}input[type=checkbox]{width:20px;min-height:20px}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.it{display:grid;grid-template-columns:1fr 70px 100px 36px;gap:6px;margin-bottom:6px}.it input{margin:0}
+.login{min-height:100dvh;display:grid;place-items:center;padding:16px}.lc{max-width:400px;width:100%;background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:28px}.err{color:var(--warn);font-size:.85rem}
+#sheet{display:none}
+@media(max-width:640px){.tw{border:0;background:none;overflow:visible}table,tbody{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden}
+tr{display:grid;grid-template-columns:1fr;margin-bottom:12px;padding:2px 14px;background:var(--card);border:1px solid var(--rule);border-radius:10px}
+td{display:block;position:relative;padding:8px 0 8px 7.5rem;min-height:2.4rem;border-top:0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}td:last-child{border-bottom:0}
+td[data-label]::before{content:attr(data-label) ":";position:absolute;left:0;top:8px;width:6.8rem;font-size:.8rem;font-weight:600;color:var(--mut)}td.act{padding-left:0;text-align:right}.top{flex-direction:column;align-items:stretch}.it{grid-template-columns:1fr 1fr 1fr 36px}.it :first-child{grid-column:1/-1}}
+@media print{body>*:not(#sheet){display:none!important}#sheet{display:block;padding:24px;color:#111;background:#fff;font:14px Georgia,serif}#sheet table{width:100%}#sheet th,#sheet td{border-bottom:1px solid #ccc;text-align:left}}
+</style>  <link rel="stylesheet" href="../design-system/global.css">
+</head><body>
+<div id="app"></div><dialog id="dlg"></dialog><div id="sheet"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// 1) PEGÁ ACÁ la configuración de tu app web de Firebase (Configuración del proyecto > Tus apps > Web)
+const CFG={apiKey:"AIzaSyAzMD5nl8LhhgxLOOYzW53ie57aAufWJ4o",authDomain:"portal-2ceb5.firebaseapp.com",projectId:"portal-2ceb5",appId:"1:979377924938:web:f0f00bf7fc140586402fb3"};
+
+const $=(s)=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS'}).format(n||0),today=()=>new Date().toISOString().slice(0,10),fd=d=>d?d.split('-').reverse().join('/'):'—';
+const app=$('#app'),EN=['insumos','movs','productos','clientes','ventas','cotizaciones','cfg'];
+let U=null,S={},unsub=[],view=(location.hash.slice(1)||'panel'),err='';
+if(CFG.apiKey==='PEGAR'){app.innerHTML='<div class="login"><div class="lc"><h1>Falta configurar</h1><p>Abrí <b>index.html</b> y pegá la configuración de Firebase en <code>CFG</code>.</p></div></div>'}
+else{firebase.initializeApp(CFG);}
+const auth=CFG.apiKey!=='PEGAR'&&firebase.auth(),db=CFG.apiKey!=='PEGAR'&&firebase.firestore();
+const col=e=>db.collection('libro_taller').doc(U.uid).collection(e);
+const L=(e,id)=>(S[e]||[]).find(x=>x.id===id)||{},nm=(e,id)=>L(e,id).nombre||'—';
+const stock=i=>S.movs.filter(m=>m.insumoId===i.id).reduce((s,m)=>s+(m.tipo==='compra'?1:-1)*m.cant,0);
+const ucosto=i=>{const m=S.movs.filter(m=>m.insumoId===i.id&&m.tipo==='compra').sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];return m?m.costo:null};
+const tot=c=>{const s=(c.items||[]).reduce((a,i)=>a+i.cant*i.precio,0),v=s*(c.iva||0)/100;return{s,v,t:s+v}};
+const b=(t,js,c='')=>`<button class="${c}" onclick="${js}">${t}</button>`;
+const head=(t,a='',s='')=>`<div class="top"><div><h1>${t}</h1>${s?`<p class="sub">${s}</p>`:''}</div><div>${a}</div></div>`;
+const tbl=(h,rows)=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-label="${esc(h[i])}"${h[i]===''?' class="act"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${rows.length?'':'<p class="empty">Todavía no hay nada acá.</p>'}`;
+
+const T={
+insumos:{s:'insumo',t:'Insumos',f:[['nombre','Nombre','text'],['unidad','Unidad','text'],['minimo','Stock mínimo','number'],['proveedor','Proveedor','text']]},
+productos:{s:'producto',t:'Productos',f:[['nombre','Nombre','text'],['precio','Precio de venta','number'],['insumoId','Descuenta stock de','ref:insumos'],['consumo','Consumo por unidad','number']]},
+clientes:{s:'cliente',t:'Clientes',f:[['nombre','Nombre','text'],['doc','CUIT / DNI','text'],['email','Email','text'],['tel','Teléfono','text'],['dir','Dirección','text']]},
+ventas:{s:'venta',t:'Ventas',f:[['fecha','Fecha','date'],['clienteId','Cliente','ref:clientes'],['productoId','Producto','ref:productos'],['desc','Detalle','text'],['cant','Cantidad','number'],['precio','Precio unitario','number'],['pagada','Cobrada','check']]}};
+const REF={insumoId:'insumos',clienteId:'clientes',productoId:'productos'};
+const fmt=(k,v)=>k==='precio'||k==='costo'?money(v):k==='pagada'?(v?'Cobrada':'<span class="bad">Pendiente</span>'):REF[k]?esc(nm(REF[k],v)):k==='fecha'?fd(v):esc(v??'—');
+
+function form(title,fields,vals,save,after){const d=$('#dlg');
+d.innerHTML=`<form id="f"><h2 style="margin-top:0">${title}</h2>${fields.map(([k,l,t])=>{const v=vals[k]??(t==='date'?today():'');let i;
+if(t.startsWith('ref:'))i=`<select name="${k}"><option value="">—</option>${S[t.slice(4)].map(o=>`<option value="${o.id}"${o.id===v?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select>`;
+else if(t==='check')i=`<input type="checkbox" name="${k}"${v?' checked':''}>`;
+else i=`<input name="${k}" type="${t}" step="any" value="${esc(v)}"${t==='date'?' required':''}>`;return`<label>${l}${i}</label>`}).join('')}<div class="acts">${b('Cancelar',"$('#dlg').close()",'ghost').replace('<button','<button type="button"')}<button class="pri">Guardar</button></div></form>`;
+d.showModal();const f=$('#f');if(after)after(f.elements);
+f.onsubmit=async ev=>{ev.preventDefault();const o={};fields.forEach(([k,,t])=>{const el=f.elements[k];o[k]=t==='check'?el.checked:t==='number'?(parseFloat(el.value)||0):el.value.trim()});await save(o);d.close()}}
+
+function edit(e,id){const d=T[e],v=id?L(e,id):{};
+form((id?'Editar ':'Nuevo ')+d.s,d.f,v,async o=>{
+if(e==='ventas'){const r=id?col(e).doc(id):col(e).doc(),bt=db.batch(),p=L('productos',o.productoId),m=col('movs').doc('v'+r.id),c=o.cant*(p.consumo||1);bt.set(r,o);
+if(p.insumoId&&c>0)bt.set(m,{insumoId:p.insumoId,tipo:'consumo',fecha:o.fecha,cant:c,costo:0,nota:'Venta: '+o.desc});else bt.delete(m);await bt.commit()}
+else await(id?col(e).doc(id).set(o):col(e).add(o))},
+e==='ventas'?f=>{f.productoId.onchange=()=>{const p=L('productos',f.productoId.value);if(p.id){f.precio.value=p.precio;if(!f.desc.value)f.desc.value=p.nombre;if(!+f.cant.value)f.cant.value=1}}}:null)}
+async function del(e,id){if(!confirm('¿Borrar? No se puede deshacer.'))return;const bt=db.batch();bt.delete(col(e).doc(id));
+if(e==='ventas')bt.delete(col('movs').doc('v'+id));if(e==='insumos')S.movs.filter(m=>m.insumoId===id).forEach(m=>bt.delete(col('movs').doc(m.id)));await bt.commit()}
+function mov(iid,tipo){const c=tipo==='compra';form((c?'Registrar compra: ':'Registrar consumo: ')+nm('insumos',iid),[['fecha','Fecha','date'],['cant','Cantidad','number'],...(c?[['costo','Costo unitario','number'],['nota','Proveedor / nota','text']]:[['nota','Nota','text']])],{},o=>col('movs').add({...o,insumoId:iid,tipo,costo:o.costo||0}))}
+
+const crud=e=>{const d=T[e],r=[...S[e]].sort((a,b)=>e==='ventas'?b.fecha.localeCompare(a.fecha):(a.nombre||'').localeCompare(b.nombre||'')),x=e==='ventas';
+return head(d.t,b('+ Nuevo',`edit('${e}')`,'pri'))+tbl([...d.f.map(f=>f[1]),...(x?['Total']:[]),''],r.map(i=>[...d.f.map(f=>fmt(f[0],i[f[0]])),...(x?[money(i.cant*i.precio)]:[]),b('Editar',`edit('${e}','${i.id}')`,'ghost')+b('Borrar',`del('${e}','${i.id}')`,'ghost')]))};
+
+const V={
+panel(){const m=today().slice(0,7),sum=a=>a.reduce((s,v)=>s+v.cant*(v.precio??v.costo),0),tv=sum(S.ventas.filter(v=>v.fecha.startsWith(m))),tc=sum(S.movs.filter(x=>x.tipo==='compra'&&x.fecha.startsWith(m))),pc=sum(S.ventas.filter(v=>!v.pagada));
+const bajos=S.insumos.filter(i=>stock(i)<(i.minimo||0)),pend=S.cotizaciones.filter(c=>c.estado!=='pagada').sort((a,b)=>b.numero-a.numero),ult=[...S.ventas].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5);
+return head('Panel','','Cómo viene el mes: lo que vendiste, lo que invertiste y lo que te deben.')+`<div class="kpis"><div class="kpi"><small>Ventas del mes</small><b>${money(tv)}</b></div><div class="kpi"><small>Compras del mes</small><b>${money(tc)}</b></div><div class="kpi hi"><small>Ganancia estimada</small><b>${money(tv-tc)}</b></div><div class="kpi"><small>Por cobrar</small><b>${money(pc)}</b></div></div>`
++`<h2>Stock bajo</h2>${bajos.length?tbl(['Insumo','Stock','Mínimo'],bajos.map(i=>[esc(i.nombre),stock(i)+' '+esc(i.unidad||''),(i.minimo||0)+' '+esc(i.unidad||'')])):'<p class="empty">Todo en orden.</p>'}`
++`<h2>Cotizaciones pendientes</h2>${tbl(['N°','Cliente','Total','Estado'],pend.map(c=>[String(c.numero).padStart(4,'0'),esc(nm('clientes',c.clienteId)),money(tot(c).t),esc(c.estado)]))}`
++`<h2>Últimas ventas</h2>${tbl(['Fecha','Detalle','Total','Pago'],ult.map(v=>[fd(v.fecha),esc(v.desc),money(v.cant*v.precio),fmt('pagada',v.pagada)]))}`},
+insumos(){const r=[...S.insumos].sort((a,b)=>(a.nombre||'').localeCompare(b.nombre||'')),mv=[...S.movs].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,30);
+return head('Insumos',b('+ Nuevo insumo',"edit('insumos')",'pri'),'Compras, consumo y stock disponible.')+tbl(['Nombre','Stock','Mínimo','Último costo',''],r.map(i=>{const s=stock(i),c=ucosto(i);return[esc(i.nombre)+(s<(i.minimo||0)?' <span class="bad">Stock bajo</span>':''),s+' '+esc(i.unidad||''),(i.minimo||0)+' '+esc(i.unidad||''),c==null?'—':money(c),b('Compra',`mov('${i.id}','compra')`,'ghost')+b('Consumo',`mov('${i.id}','consumo')`,'ghost')+b('Editar',`edit('insumos','${i.id}')`,'ghost')+b('Borrar',`del('insumos','${i.id}')`,'ghost')]}))
++'<h2>Movimientos</h2>'+tbl(['Fecha','Tipo','Insumo','Cantidad','Costo unit.','Nota',''],mv.map(m=>[fd(m.fecha),m.tipo==='compra'?'Compra':'Consumo',esc(nm('insumos',m.insumoId)),(m.tipo==='compra'?'+':'−')+m.cant,m.tipo==='compra'?money(m.costo):'—',esc(m.nota||''),b('Borrar',`del('movs','${m.id}')`,'ghost')]))},
+productos:()=>crud('productos'),clientes:()=>crud('clientes'),ventas:()=>crud('ventas'),
+cotizaciones(){const r=[...S.cotizaciones].sort((a,b)=>b.numero-a.numero);
+return head('Cotizaciones',b('+ Nueva',"cot()",'pri'),'Para enviar o guardar en PDF.')+tbl(['N°','Fecha','Cliente','Total','Estado',''],r.map(c=>[String(c.numero).padStart(4,'0'),fd(c.fecha),esc(nm('clientes',c.clienteId)),money(tot(c).t),b(esc(c.estado),`est('${c.id}')`,'ghost'),b('Ver / PDF',`ver('${c.id}')`,'ghost')+b('Editar',`cot('${c.id}')`,'ghost')+b('Borrar',`del('cotizaciones','${c.id}')`,'ghost')]))},
+config(){const c=L('cfg','emisor');const F=[['nombre','Nombre o razón social'],['doc','CUIT'],['dir','Dirección'],['email','Email'],['tel','Teléfono'],['pie','Pie de la cotización']];
+return head('Configuración','','Estos datos aparecen en tus cotizaciones.')+`<form id="cf" style="max-width:520px">${F.map(([k,l])=>`<label>${l}<input name="${k}" value="${esc(c[k])}"></label>`).join('')}<div class="acts"><button class="pri">Guardar</button></div></form>`}};
+async function est(id){const n={borrador:'enviada',enviada:'pagada',pagada:'borrador'};await col('cotizaciones').doc(id).update({estado:n[L('cotizaciones',id).estado]||'borrador'})}
+const row=(i={desc:'',cant:1,precio:0})=>`<div class="it"><input class="d" placeholder="Descripción" value="${esc(i.desc)}"><input class="c" type="number" step="any" placeholder="Cant." value="${i.cant}"><input class="p" type="number" step="any" placeholder="Precio" value="${i.precio}"><button type="button" class="ghost" onclick="this.parentNode.remove()">×</button></div>`;
+function cot(id){const c=id?L('cotizaciones',id):{items:[undefined],fecha:today(),iva:0},d=$('#dlg');
+d.innerHTML=`<form id="f"><h2 style="margin-top:0">${id?'Editar':'Nueva'} cotización</h2><label>Cliente<select name="clienteId" required><option value="">Elegí un cliente</option>${S.clientes.map(o=>`<option value="${o.id}"${o.id===c.clienteId?' selected':''}>${esc(o.nombre)}</option>`).join('')}</select></label><label>Fecha<input type="date" name="fecha" value="${c.fecha}" required></label><div id="its">${c.items.map(row).join('')}</div><button type="button" onclick="$('#its').insertAdjacentHTML('beforeend',row())">+ Ítem</button><label>IVA %<input name="iva" type="number" step="any" value="${c.iva||0}"></label><label>Notas<textarea name="notas">${esc(c.notas)}</textarea></label><div class="acts"><button type="button" class="ghost" onclick="$('#dlg').close()">Cancelar</button><button class="pri">Guardar</button></div></form>`;d.showModal();
+$('#f').onsubmit=async ev=>{ev.preventDefault();const f=ev.target.elements,items=[...document.querySelectorAll('.it')].map(r=>({desc:r.querySelector('.d').value.trim(),cant:parseFloat(r.querySelector('.c').value)||0,precio:parseFloat(r.querySelector('.p').value)||0})).filter(i=>i.desc);
+if(!items.length)return alert('Agregá al menos un ítem.');const o={clienteId:f.clienteId.value,fecha:f.fecha.value,iva:parseFloat(f.iva.value)||0,notas:f.notas.value.trim(),items};
+if(id)await col('cotizaciones').doc(id).update(o);else await col('cotizaciones').add({...o,estado:'borrador',numero:Math.max(0,...S.cotizaciones.map(x=>x.numero||0))+1});d.close()}}
+function ver(id){const c=L('cotizaciones',id),e=L('cfg','emisor'),k=L('clientes',c.clienteId),t=tot(c);
+$('#sheet').innerHTML=`<h1>${esc(e.nombre||'Cotización')}</h1><p>${[e.doc&&'CUIT '+esc(e.doc),esc(e.dir),esc(e.email),esc(e.tel)].filter(Boolean).join(' · ')}</p><h2>Cotización N° ${String(c.numero).padStart(4,'0')}</h2><p>Fecha: ${fd(c.fecha)}<br>Cliente: <b>${esc(k.nombre)}</b> ${k.doc?'· '+esc(k.doc):''}</p><table><tr><th>Descripción</th><th>Cant.</th><th>Precio</th><th>Importe</th></tr>${c.items.map(i=>`<tr><td>${esc(i.desc)}</td><td>${i.cant}</td><td>${money(i.precio)}</td><td>${money(i.cant*i.precio)}</td></tr>`).join('')}</table><p>Subtotal: ${money(t.s)}${c.iva?`<br>IVA ${c.iva}%: ${money(t.v)}`:''}<br><b>Total: ${money(t.t)}</b></p><p>${esc(c.notas||'')}</p><p>${esc(e.pie||'')}</p>`;setTimeout(()=>print(),50)}
+
+function render(){if(!app||!auth)return;if(!U){app.innerHTML=`<div class="login"><div class="lc"><div class="mark" style="margin-bottom:12px">L</div><h1>Libro de taller</h1><p class="sub">Insumos, ventas y cotizaciones en un solo lugar. Tus datos quedan en tu cuenta.</p><button class="pri" style="width:100%;margin-top:16px" onclick="entrar()">Continuar con Google</button><p class="err">${esc(err)}</p></div></div>`;return}
+if(document.querySelector('main input:focus,main textarea:focus'))return;
+const N=[['panel','Panel'],['insumos','Insumos'],['productos','Productos'],['ventas','Ventas'],['clientes','Clientes'],['cotizaciones','Cotizaciones'],['config','Configuración']];if(!V[view])view='panel';
+app.innerHTML=`<header><div class="brand"><div class="mark">L</div><b>${esc(L('cfg','emisor').nombre||'Libro de taller')}</b></div><nav>${N.map(([k,l])=>`<a href="#${k}" class="${k===view?'on':''}">${l}</a>`).join('')}</nav>${b('Salir',"auth.signOut()",'ghost')}</header><main>${V[view]()}</main>`;
+const cf=$('#cf');if(cf)cf.onsubmit=async ev=>{ev.preventDefault();const o={};[...cf.elements].forEach(x=>x.name&&(o[x.name]=x.value.trim()));await col('cfg').doc('emisor').set(o);alert('Guardado')}}
+function entrar(){err='';auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{err='No se pudo ingresar: '+e.message;render()})}
+addEventListener('hashchange',()=>{view=location.hash.slice(1)||'panel';render()});
+if(auth)auth.onAuthStateChanged(u=>{unsub.forEach(f=>f());unsub=[];U=u;EN.forEach(e=>S[e]=[]);if(u)EN.forEach(e=>unsub.push(col(e).onSnapshot(s=>{S[e]=s.docs.map(d=>({id:d.id,...d.data()}));render()},x=>{err=x.message;render()})));render()});
+</script>  <script src="../design-system/global.js" defer></script>
+</body></html>
