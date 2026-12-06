@@ -59,7 +59,7 @@ function open(){preview=JSON.parse(JSON.stringify(state));render();apply(preview
 function close(){panel.classList.remove("open");backdrop.classList.remove("open");preview=null;apply(state);}
 function toggleDock(){var expanded=dock.classList.toggle("expanded");dockToggle.setAttribute("aria-expanded",String(expanded));dockToggle.textContent=expanded?"×":"☰"}
 launcher.onclick=open;
-dockToggle.onclick=toggleDock;backdrop.onclick=close;
+dockToggle.onclick=toggleDock;backdrop.onclick=close;panel.addEventListener("click",function(e){if(e.target===panel)close()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&panel.classList.contains("open"))close()});
 window.addEventListener("storage",function(e){if(e.key===KEY){state=load();apply(state)}});
 apply(state);
