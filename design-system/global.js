@@ -30,9 +30,9 @@ root.style.setProperty("--bg",c[0]);root.style.setProperty("--panel",c[3]);root.
 }
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));status("Preferencias guardadas en este dispositivo.")}catch(e){status("No se pudo guardar la configuración.")}}
 function el(tag,attrs,html){var n=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){if(k==="class")n.className=attrs[k];else n.setAttribute(k,attrs[k])});if(html!==undefined)n.innerHTML=html;return n}
-var dock=el("div",{id:"jl-dock"}),dockToggle=el("button",{id:"jl-dock-toggle","aria-expanded":"false","aria-label":"Mostrar accesos"},"☰"),launcher=el("button",{id:"jl-launcher"},"⚙ Personalizar"),back=el("a",{id:"jl-back",href:new URL("../",location.href).href},"↩ Volver al portal"),panel=el("aside",{id:"jl-panel","aria-label":"Apariencia y personalización"}),backdrop=el("div",{id:"jl-backdrop","aria-hidden":"true"});
-var path=location.pathname.replace(/\\/+$/, ""),parts=path.split("/").filter(Boolean),isPortal=parts.length===0||parts[parts.length-1].toLowerCase()==="portal";
-if(!isPortal)dock.appendChild(back);dock.appendChild(launcher);dock.appendChild(dockToggle);document.body.appendChild(dock);document.body.appendChild(backdrop);document.body.appendChild(panel);
+var dock=el("div",{id:"jl-dock"}),dockToggle=el("button",{id:"jl-dock-toggle","aria-expanded":"false","aria-label":"Mostrar accesos"},"☰"),launcher=el("button",{id:"jl-launcher",type:"button"},"⚙ Personalizar"),back=el("a",{id:"jl-back",href:"../"},"↩ Volver al portal"),panel=el("aside",{id:"jl-panel","aria-label":"Apariencia y personalización"}),backdrop=el("div",{id:"jl-backdrop","aria-hidden":"true"});
+var path=location.pathname.replace(/\/$/,""),parts=path.split("/").filter(Boolean),knownApps=["focuslab","gridlab","typelab","planelab","nexolab"],isApp=knownApps.indexOf((parts[parts.length-1]||"").toLowerCase())>=0;
+if(isApp)dock.appendChild(back);dock.appendChild(launcher);dock.appendChild(dockToggle);document.body.appendChild(dock);document.body.appendChild(backdrop);document.body.appendChild(panel);
 function status(t){var n=document.getElementById("jl-status");if(n)n.textContent=t}
 function field(label,control){var w=el("label",{},label);w.appendChild(control);return w}
 function select(id,opts,val){var s=el("select",{id:id});opts.forEach(function(o){var op=el("option",{value:o[0]},o[1]);s.appendChild(op)});s.value=val;return s}
@@ -55,10 +55,10 @@ panel.querySelector("#jl-export").onclick=function(){var blob=new Blob([JSON.str
 panel.querySelector("#jl-import").onclick=function(){panel.querySelector("#jl-file").click()};
 panel.querySelector("#jl-file").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{preview=Object.assign({},defaults,JSON.parse(r.result));apply(preview);render();status("Tema importado. Aplicá los cambios para guardarlo.")}catch(x){status("El archivo no contiene un tema válido.")}};r.readAsText(f)};
 }
-function open(){preview=JSON.parse(JSON.stringify(state));render();apply(preview);panel.classList.add("open");backdrop.classList.add("open");panel.querySelector("#jl-close").focus()}
+function open(){preview=JSON.parse(JSON.stringify(state));render();apply(preview);panel.classList.add("open");backdrop.classList.add("open");dock.classList.remove("expanded");dockToggle.setAttribute("aria-expanded","false");dockToggle.textContent="☰"}
 function close(){panel.classList.remove("open");backdrop.classList.remove("open");preview=null;apply(state);}
 function toggleDock(){var expanded=dock.classList.toggle("expanded");dockToggle.setAttribute("aria-expanded",String(expanded));dockToggle.textContent=expanded?"×":"☰"}
-launcher.onclick=function(){open();dock.classList.remove("expanded");dockToggle.setAttribute("aria-expanded","false");dockToggle.textContent="☰"};
+launcher.onclick=open;
 dockToggle.onclick=toggleDock;backdrop.onclick=close;
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&panel.classList.contains("open"))close()});
 window.addEventListener("storage",function(e){if(e.key===KEY){state=load();apply(state)}});
