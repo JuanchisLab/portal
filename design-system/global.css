@@ -113,3 +113,15 @@ html[data-jl-surface="elevated"] .apps > .app {
     grid-template-columns: 1fr !important;
   }
 }
+
+
+/* Accesos flotantes: se agrupan en una burbuja expandible. */
+#jl-dock{position:fixed;right:16px;bottom:16px;z-index:2147483000;display:flex;align-items:center;gap:8px}
+#jl-dock-toggle{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--jl-border);border-radius:50%;background:var(--jl-primary);color:#fff;box-shadow:0 8px 24px #0005;font:600 20px var(--jl-font);cursor:pointer}
+#jl-launcher,#jl-back{display:none;align-items:center;justify-content:center;min-height:44px;padding:0 15px;border:1px solid var(--jl-border);border-radius:999px;background:var(--jl-primary);color:#fff;box-shadow:0 8px 24px #0004;font:600 13px var(--jl-font);text-decoration:none;white-space:nowrap;cursor:pointer}
+#jl-dock.expanded #jl-launcher,#jl-dock.expanded #jl-back{display:flex}
+#jl-dock.expanded #jl-dock-toggle{background:var(--jl-surface);color:var(--jl-text)}
+#jl-backdrop{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.38);opacity:0;visibility:hidden;transition:opacity .18s ease,visibility .18s ease}
+#jl-backdrop.open{opacity:1;visibility:visible}
+#jl-panel{z-index:2147483002}
+@media(max-width:480px){#jl-dock{right:12px;bottom:12px;gap:6px}#jl-launcher,#jl-back{font-size:12px;padding:0 11px}#jl-dock-toggle{width:44px;height:44px}}
