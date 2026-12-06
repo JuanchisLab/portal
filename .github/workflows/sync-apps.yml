@@ -8,6 +8,8 @@ on:
       - main
     paths:
       - .github/workflows/sync-apps.yml
+      - design-system/global.js
+      - design-system/global.css
 
 permissions:
   contents: write
@@ -59,8 +61,8 @@ jobs:
               if not p.exists():
                   continue
               s = p.read_text()
-              css = '<link rel="stylesheet" href="../design-system/global.css">'
-              js = '<script src="../design-system/global.js" defer></script>'
+              css = '<link rel="stylesheet" href="../design-system/global.css?v=nav-20261206-2">'
+              js = '<script src="../design-system/global.js?v=nav-20261206-2" defer></script>'
               if css not in s:
                   s = s.replace("</head>", "  " + css + "\n</head>", 1)
               if js not in s:
