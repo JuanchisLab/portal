@@ -37,7 +37,7 @@ tr{display:grid;grid-template-columns:1fr;margin-bottom:12px;padding:2px 14px;ba
 td{display:block;position:relative;padding:8px 0 8px 7.5rem;min-height:2.4rem;border-top:0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}td:last-child{border-bottom:0}
 td[data-label]::before{content:attr(data-label) ":";position:absolute;left:0;top:8px;width:6.8rem;font-size:.8rem;font-weight:600;color:var(--mut)}td.act{padding-left:0;text-align:right}.top{flex-direction:column;align-items:stretch}.it{grid-template-columns:1fr 1fr 1fr 36px}.it :first-child{grid-column:1/-1}}
 @media print{body>*:not(#sheet){display:none!important}#sheet{display:block;padding:24px;color:#111;background:#fff;font:14px Georgia,serif}#sheet table{width:100%}#sheet th,#sheet td{border-bottom:1px solid #ccc;text-align:left}}
-</style>  <link rel="stylesheet" href="../design-system/global.css?v=nav-20261206-2?v=nav-20261206-2">
+</style>  <link rel="stylesheet" href="../design-system/global.css?v=nav-20261206-2">
 </head><body>
 <div id="app"></div><dialog id="dlg"></dialog><div id="sheet"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -125,5 +125,5 @@ const cf=$('#cf');if(cf)cf.onsubmit=async ev=>{ev.preventDefault();const o={};[.
 function entrar(){err='';auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{err='No se pudo ingresar: '+e.message;render()})}
 addEventListener('hashchange',()=>{view=location.hash.slice(1)||'panel';render()});
 if(auth)auth.onAuthStateChanged(u=>{unsub.forEach(f=>f());unsub=[];U=u;EN.forEach(e=>S[e]=[]);if(u)EN.forEach(e=>unsub.push(col(e).onSnapshot(s=>{S[e]=s.docs.map(d=>({id:d.id,...d.data()}));render()},x=>{err=x.message;render()})));render()});
-</script>  <script src="../design-system/global.js?v=nav-20261206-2?v=nav-20261206-2" defer></script>
+</script>  <script src="../design-system/global.js?v=nav-20261206-2" defer></script>
 </body></html>
