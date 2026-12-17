@@ -77,7 +77,7 @@ button.b{cursor:pointer;flex:1;padding:5px}button.b:hover{border-color:var(--ac)
 const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
 const UN={mm:1,cm:10,m:1000,in:25.4},PAGES={A4:[297,210],A3:[420,297],A2:[594,420],A1:[841,594],A0:[1189,841],Carta:[279,216],Personalizado:null};
 const DASH={c:[],h:[3,1.5],e:[12,2,2,2]},TWO=['rect','slot','circle','ell','ngon','dim'];
-let D={objs:[],pw:297,ph:210,unit:'mm',sc:'1:1',S:1,showScale:true,frame:true,title:'Pieza sin nombre',grid:10,doff:10,rad:0};
+let D={objs:[],pw:297,ph:210,unit:'mm',sc:'1:1',S:1,showScale:true,frame:true,title:'Pieza sin nombre',date:new Date().toLocaleDateString(),grid:10,doff:10,rad:0};
 let V={z:1,x:0,y:0},VV=V,UI=true,dpr=1,sel=new Set(),T={tool:'sel',pts:[],cur:null,first:null},hist=['[]'],hi=0,pan=null,spc=false,shk=false;
 const uf=()=>UN[D.unit],fmt=v=>(v/uf()).toFixed(+$('dec').value);
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -140,7 +140,7 @@ function drawFrame(c){const S=D.S,PW=D.pw*S,PH=D.ph*S,m=10*S;c.strokeStyle=c.fil
  if(D.showScale){const bw=Math.min(90,D.pw-20)*S,bh=22*S,x=PW-m-bw,y=PH-m-bh;c.lineWidth=.35*S;c.strokeRect(x,y,bw,bh);
   c.beginPath();c.moveTo(x,y+bh/2);c.lineTo(x+bw,y+bh/2);c.moveTo(x+bw/3,y+bh/2);c.lineTo(x+bw/3,y+bh);c.moveTo(x+bw*2/3,y+bh/2);c.lineTo(x+bw*2/3,y+bh);c.stroke();
   c.font=`${3.5*S}px Arial,sans-serif`;c.textAlign='left';c.textBaseline='middle';const t=2*S,q=bh/4;
-  c.fillText(D.title,x+t,y+q);c.fillText('Escala '+D.sc,x+t,y+q*3);c.fillText('Unidad: '+D.unit,x+bw/3+t,y+q*3);c.fillText(new Date().toLocaleDateString(),x+bw*2/3+t,y+q*3)}}
+  c.fillText(D.title,x+t,y+q);c.fillText('Escala '+D.sc,x+t,y+q*3);c.fillText('Unidad: '+D.unit,x+bw/3+t,y+q*3);c.fillText(D.date??new Date().toLocaleDateString(),x+bw*2/3+t,y+q*3)}}
 function tmpObj(){const t=T.tool,p=T.pts,c=T.cur&&T.cur.p;if(!p.length||!c||t=='sel'||t=='text')return null;
  if(t=='line')return mk('line',[p[p.length-1],c]);if(t=='poly')return mk('poly',[...p,c]);
  if(t=='arc')return p.length==1?mk('line',[p[0],c]):mk('arc',[p[0],p[1],c]);return mk(t,[p[0],c])}
@@ -255,7 +255,7 @@ cv.addEventListener('pointerup',e=>{if(pan){pan=null;return}
  T.down=null;redraw()});
 cv.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY<0?1.15:1/1.15,m=[e.offsetX,e.offsetY],w=S2W(m);V.z*=f;V.x=m[0]-w[0]*V.z;V.y=m[1]-w[1]*V.z;redraw()},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('dblclick',e=>{if(T.tool!='sel')return;const o=hit(S2W([e.offsetX,e.offsetY]));if(!o)return;
+cv.addEventListener('dblclick',e=>{if(T.tool!='sel')return;const wp=S2W([e.offsetX,e.offsetY]);if(D.showScale){const S=D.S,PW=D.pw*S,PH=D.ph*S,m=10*S,bw=Math.min(90,D.pw-20)*S,bh=22*S,x=PW-m-bw,y=PH-m-bh,t=2*S,q=bh/4;const near=(a,b)=>Math.abs(a-b)<=5*S;if(wp[0]>=x&&wp[0]<=x+bw&&wp[1]>=y&&wp[1]<=y+bh){if(wp[0]<=x+bw/3&&near(wp[1],y+q)){const v=prompt('Nombre o título del plano:',D.title||'');if(v!==null){D.title=v;$('ttl').value=v;redraw()}return}if(wp[0]>=x+bw*2/3&&near(wp[1],y+q*3)){const v=prompt('Fecha del plano:',D.date??new Date().toLocaleDateString());if(v!==null){D.date=v;redraw()}return}}}const o=hit(wp);if(!o)return;
  if(o.t=='text'){const s=prompt('Texto:',o.s);if(s!=null){o.s=s;push();redraw()}}
  if(o.t=='dim'){const s=prompt('Texto de la cota (vacío = automático):',o.txt||'');if(s!=null){o.txt=s;push();redraw()}}});
 /* ---------- herramientas ---------- */
