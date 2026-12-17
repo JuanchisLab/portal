@@ -198,7 +198,7 @@ function geomFields(o){
  if(o.t=='poly'){const b=gbox(o);return [['Ancho','width',b[2]-b[0]],['Alto','height',b[3]-b[1]]]}
  if(o.t=='ngon')return [['Radio','radius',dist(p[0],p[1])]];
  if(o.t=='arc'){const k=arcInfo(p);return k?[['Radio','radius',k.r]]:[]}
- if(o.t=='text')return [['Altura','textHeight',o.h*D.S]];
+ if(o.t=='text')return [['Altura','textHeight',o.h]];
  return [];
 }
 function syncGeomEditor(){
@@ -231,7 +231,7 @@ function syncGeomEditor(){
    const r=value('radius'),k=arcInfo(o.p);if(!(r>0)||!k)return msg('No se puede modificar el radio de este arco.');
    const z=r/k.r;o.p=o.p.map(q=>[k.c[0]+(q[0]-k.c[0])*z,k.c[1]+(q[1]-k.c[1])*z]);
   }else if(o.t==='text'){
-   const h=value('textHeight');if(!(h>0))return msg('La altura debe ser mayor que cero.');o.h=h/D.S;
+   const h=value('textHeight');if(!(h>0))return msg('La altura debe ser mayor que cero.');o.h=h;
   }
   if(old!==JSON.stringify(o)){push();redraw();syncGeomEditor();msg('Dimensiones actualizadas.')}
  };
